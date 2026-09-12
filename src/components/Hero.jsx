@@ -1,97 +1,30 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   ArrowRight, 
   Download, 
   MapPin, 
   Sparkles, 
-  Terminal, 
-  CheckCircle2, 
-  Copy, 
-  Check, 
   ExternalLink,
-  Code,
+  Layers,
+  Database,
   Shield,
   Zap,
-  Layers,
-  Database
+  Github,
+  Linkedin,
+  Mail,
+  GraduationCap,
+  Briefcase
 } from 'lucide-react';
 import { profileData } from '../data/profileData';
-import { copyToClipboard } from '../utils/helpers';
 
-const codeSnippets = [
-  {
-    title: "ott-player.js (5s Playback Sync)",
-    lang: "javascript",
-    code: `// Auto-sync playback state every 5s with debounced MongoDB upsert
-const syncPlaybackState = useCallback(
-  debounce(async (currentTime, duration) => {
-    if (!contentId || currentTime < 2) return;
-    await api.post('/api/continue-watching', {
-      contentId,
-      playbackPosition: Math.floor(currentTime),
-      duration: Math.floor(duration),
-      completedPercentage: ((currentTime / duration) * 100).toFixed(1)
-    });
-  }, 5000),
-  [contentId]
-);`
-  },
-  {
-    title: "nexus-order.js (Atomic Stock)",
-    lang: "javascript",
-    code: `// Atomic stock reservation preventing e-commerce race conditions
-const session = await mongoose.startSession();
-session.startTransaction();
-try {
-  for (const item of cartItems) {
-    const product = await Product.findOneAndUpdate(
-      { _id: item.productId, stock: { $gte: item.quantity } },
-      { $inc: { stock: -item.quantity } },
-      { session, new: true }
-    );
-    if (!product) throw new Error(\`Insufficient stock for SKU: \${item.sku}\`);
-  }
-  await Order.create([orderPayload], { session });
-  await session.commitTransaction();
-} catch (err) {
-  await session.abortTransaction();
-  throw err;
-}`
-  },
-  {
-    title: "razorpay-verify.js (HMAC-SHA256)",
-    lang: "javascript",
-    code: `// Server-side cryptographic signature verification
-export const verifyRazorpaySignature = (orderId, paymentId, signature) => {
-  const generatedSignature = crypto
-    .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-    .update(\`\${orderId}|\${paymentId}\`)
-    .digest('hex');
-    
-  return crypto.timingSafeEqual(
-    Buffer.from(generatedSignature),
-    Buffer.from(signature)
-  );
-};`
-  }
-];
-
-export default function Hero({ onOpenTerminal }) {
-  const [activeSnippetIndex, setActiveSnippetIndex] = useState(0);
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    await copyToClipboard(codeSnippets[activeSnippetIndex].code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
+export default function Hero() {
   return (
-    <section id="home" className="relative pt-28 sm:pt-36 pb-16 md:pb-24 overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="glow-spotlight w-[480px] h-[480px] -top-20 -left-20 bg-indigo-600/15"></div>
-      <div className="glow-spotlight w-[500px] h-[500px] top-40 -right-20 bg-cyan-600/15"></div>
-      <div className="glow-spotlight w-[400px] h-[400px] bottom-0 left-1/3 bg-purple-600/10"></div>
+    <section id="home" className="relative pt-24 sm:pt-32 pb-14 md:pb-20 overflow-hidden">
+      {/* Background ambient lighting confined to overflow-hidden */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="glow-spotlight w-[450px] h-[450px] -top-24 left-1/4 bg-indigo-600/15"></div>
+        <div className="glow-spotlight w-[400px] h-[400px] top-1/2 right-0 bg-cyan-600/15"></div>
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -102,60 +35,65 @@ export default function Hero({ onOpenTerminal }) {
           <span className="pl-1 text-emerald-300 font-semibold">{profileData.availability}</span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
           
-          {/* Left Column: Bio and CTAs */}
-          <div className="lg:col-span-7 space-y-6">
+          {/* Left Column: Bio and CTAs (7 cols) */}
+          <div className="lg:col-span-7 space-y-5">
             
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-xs font-mono text-cyan-400 tracking-wider uppercase">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>{profileData.location}</span>
-                <span className="text-slate-600">•</span>
-                <span>{profileData.college}</span>
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-cyan-400 tracking-wider uppercase">
+                <span className="flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5" />
+                  {profileData.location}
+                </span>
+                <span className="text-slate-600 hidden sm:inline">•</span>
+                <span className="flex items-center gap-1">
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  {profileData.college}
+                </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
                 Hi, I'm{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-300">
                   {profileData.name}
                 </span>
               </h1>
 
-              <p className="text-xl sm:text-2xl font-semibold text-slate-300">
-                Full Stack Developer (MERN)
+              <p className="text-lg sm:text-2xl font-semibold text-slate-300">
+                {profileData.title} &bull; <span className="text-slate-400 font-normal text-base sm:text-xl">Class of 2027</span>
               </p>
             </div>
 
-            <p className="text-base sm:text-lg text-slate-400 leading-relaxed font-normal max-w-2xl">
+            <p className="text-sm sm:text-base text-slate-400 leading-relaxed font-normal max-w-2xl">
               {profileData.headline}
             </p>
 
-            {/* Micro Feature Badges */}
+            {/* Core Domain Badges */}
             <div className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-slate-800/70 border border-slate-700/80 text-slate-300">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 border border-slate-700/80 text-slate-300">
                 <Layers className="w-3.5 h-3.5 text-indigo-400" />
-                Production MERN Architecture
+                Production MERN Stack
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-slate-800/70 border border-slate-700/80 text-slate-300">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 border border-slate-700/80 text-slate-300">
                 <Database className="w-3.5 h-3.5 text-cyan-400" />
-                Compound Indexed Schemas
+                Relational MongoDB Schemas
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-slate-800/70 border border-slate-700/80 text-slate-300">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 border border-slate-700/80 text-slate-300">
                 <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                HMAC & JWT Authentication
+                HMAC & JWT Security
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-slate-800/70 border border-slate-700/80 text-slate-300">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 border border-slate-700/80 text-slate-300">
                 <Zap className="w-3.5 h-3.5 text-amber-400" />
-                Zero-CLS Micro-Optimized UI
+                Micro-Optimized Web Vitals
               </span>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-4">
+            <div className="flex flex-wrap items-center gap-3 pt-3">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition-all shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition-all shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 hover:-translate-y-0.5"
               >
                 <span>Explore Featured Projects</span>
                 <ArrowRight className="w-4 h-4" />
@@ -165,89 +103,125 @@ export default function Hero({ onOpenTerminal }) {
                 href={profileData.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-slate-200 bg-slate-900/90 border border-slate-700/80 hover:border-slate-500 hover:bg-slate-800/90 transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 bg-slate-900/90 border border-slate-700/80 hover:border-slate-500 hover:bg-slate-800/90 transition-all hover:-translate-y-0.5"
               >
                 <Download className="w-4 h-4 text-cyan-400" />
                 <span>Resume (PDF)</span>
               </a>
 
-              <button
-                onClick={onOpenTerminal}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-mono text-cyan-400 bg-cyan-950/30 border border-cyan-800/50 hover:bg-cyan-900/40 hover:border-cyan-500/60 transition-all"
+              <a
+                href="#contact"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700 bg-slate-950/60 transition-all"
               >
-                <Terminal className="w-4 h-4" />
-                <span>CLI Terminal</span>
-              </button>
+                <Mail className="w-4 h-4 text-indigo-400" />
+                <span>Contact Me</span>
+              </a>
             </div>
 
           </div>
 
-          {/* Right Column: Interactive Code Preview Terminal */}
+          {/* Right Column: Clean Executive Profile Card (5 cols) */}
           <div className="lg:col-span-5">
-            <div className="relative rounded-2xl overflow-hidden glass-panel border border-slate-700/70 shadow-2xl shadow-black/60 bg-dark-900/90">
+            <div className="rounded-2xl glass-panel border border-slate-700/70 shadow-2xl p-6 sm:p-7 space-y-5 bg-dark-900/90">
               
-              {/* Window Header */}
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-800">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-rose-500/80"></div>
-                  <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
-                  <div className="w-3 h-3 rounded-full bg-emerald-500/80"></div>
-                  <span className="ml-2 text-xs font-mono text-slate-400 flex items-center gap-1.5">
-                    <Code className="w-3.5 h-3.5 text-indigo-400" />
-                    production-core.js
-                  </span>
+              {/* Profile Card Header */}
+              <div className="flex items-center justify-between pb-4 border-b border-slate-800/80">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 p-[1px] shadow-lg shadow-indigo-600/20 flex-shrink-0">
+                    <div className="w-full h-full bg-[#090d16] rounded-[11px] flex items-center justify-center">
+                      <span className="font-mono font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-300 text-lg">
+                        AS
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-white">{profileData.name}</h2>
+                    <p className="text-xs font-mono text-cyan-400">Full Stack Engineer (MERN)</p>
+                  </div>
                 </div>
 
-                <button
-                  onClick={handleCopy}
-                  className="flex items-center gap-1 text-[11px] font-mono text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800/60 border border-slate-700/60 transition-colors"
-                  title="Copy code snippet"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3 h-3 text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3 h-3" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-[10px] font-mono text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>Available</span>
+                </div>
               </div>
 
-              {/* Snippet Tabs */}
-              <div className="flex overflow-x-auto bg-slate-950/60 border-b border-slate-800/80 px-2 pt-2 gap-1 text-xs font-mono">
-                {codeSnippets.map((snippet, idx) => (
-                  <button
-                    key={snippet.title}
-                    onClick={() => setActiveSnippetIndex(idx)}
-                    className={`px-3 py-1.5 rounded-t-md transition-colors whitespace-nowrap text-[11px] ${
-                      activeSnippetIndex === idx
-                        ? 'bg-slate-800/90 text-cyan-300 border-t-2 border-cyan-400 font-semibold'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
-                    }`}
+              {/* Core Pillars */}
+              <div className="space-y-3">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  Specialized Engineering Areas
+                </div>
+                
+                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+                  <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
+                    <span>Full-Stack Media & Commerce Platforms</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    Designed OTT Stream and Nexus E-Commerce with 57+ REST endpoints and multi-tier role authorization.
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+                  <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                    <Database className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
+                    <span>Granular MongoDB Schemas & In-Memory Cache</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    Compound indexing, TTL indexes, and node-cache integration achieving sub-85ms search latency.
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+                  <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                    <Shield className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                    <span>Fintech Integrations & Payment Hardening</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    Razorpay & Stripe terminal checkouts backed by server-side HMAC-SHA256 signature verification.
+                  </p>
+                </div>
+              </div>
+
+              {/* Quick Links Footer */}
+              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <a
+                    href={profileData.socials.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
+                    aria-label="GitHub Profile"
                   >
-                    {snippet.title.split(' ')[0]}
-                  </button>
-                ))}
-              </div>
+                    <Github className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={profileData.socials.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:text-indigo-400 hover:bg-slate-700 transition-colors"
+                    aria-label="LinkedIn Profile"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={`mailto:${profileData.email}`}
+                    className="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:text-cyan-400 hover:bg-slate-700 transition-colors"
+                    aria-label="Email Address"
+                  >
+                    <Mail className="w-4 h-4" />
+                  </a>
+                </div>
 
-              {/* Code block */}
-              <div className="p-4 overflow-x-auto font-mono text-xs text-slate-300 leading-relaxed max-h-[340px]">
-                <pre className="text-slate-300 selection:bg-indigo-600/30">
-                  <code>{codeSnippets[activeSnippetIndex].code}</code>
-                </pre>
-              </div>
-
-              {/* Card Footer Badge */}
-              <div className="px-4 py-2.5 bg-slate-900/70 border-t border-slate-800/70 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  Production Tested & Verified
-                </span>
-                <span className="text-indigo-400">MERN Architecture</span>
+                <a
+                  href={profileData.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-mono text-cyan-400 hover:underline"
+                >
+                  <span>Full Resume (PDF)</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
 
             </div>
@@ -256,16 +230,16 @@ export default function Hero({ onOpenTerminal }) {
         </div>
 
         {/* Live Metrics Ribbon */}
-        <div className="mt-14 pt-8 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-5 gap-4">
-          {profileData.stats.map((stat, i) => (
+        <div className="mt-12 sm:mt-16 pt-8 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+          {profileData.stats.map((stat) => (
             <div 
               key={stat.label} 
-              className="p-4 rounded-xl glass-panel border border-slate-800/80 hover:border-indigo-500/30 transition-all hover:-translate-y-1"
+              className="p-3.5 sm:p-4 rounded-xl glass-panel border border-slate-800/80 hover:border-indigo-500/30 transition-all hover:-translate-y-0.5"
             >
-              <div className="text-2xl sm:text-3xl font-extrabold font-mono text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300">
+              <div className="text-xl sm:text-2xl lg:text-3xl font-extrabold font-mono text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300">
                 {stat.value}
               </div>
-              <div className="text-xs font-medium text-slate-400 mt-1">
+              <div className="text-[11px] sm:text-xs font-medium text-slate-400 mt-1 line-clamp-1">
                 {stat.label}
               </div>
             </div>

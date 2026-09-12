@@ -8,10 +8,8 @@ import ExperienceTimeline from './components/ExperienceTimeline';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import ProjectModal from './components/ProjectModal';
-import TerminalDrawer from './components/TerminalDrawer';
 
 export default function App() {
-  const [terminalOpen, setTerminalOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [lightboxState, setLightboxState] = useState({
     isOpen: false,
@@ -28,24 +26,26 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#090d16] text-slate-100 font-sans selection:bg-indigo-500/30 selection:text-indigo-300">
+    <div className="relative min-h-screen bg-[#090d16] text-slate-100 font-sans selection:bg-indigo-500/30 selection:text-indigo-300 overflow-x-hidden w-full max-w-full">
       
-      {/* Background Subtle Grid Pattern */}
+      {/* Background Grid Pattern */}
       <div className="fixed inset-0 bg-grid-pattern opacity-40 pointer-events-none z-0" />
 
-      {/* Ambient Gradient Orbs */}
-      <div className="glow-spotlight w-[600px] h-[600px] -top-40 left-1/4 bg-indigo-700/10 pointer-events-none" />
-      <div className="glow-spotlight w-[500px] h-[500px] top-1/3 -right-40 bg-cyan-600/10 pointer-events-none" />
-      <div className="glow-spotlight w-[550px] h-[550px] bottom-1/4 -left-40 bg-purple-700/10 pointer-events-none" />
+      {/* Ambient Gradient Orbs - Strictly Confined to Overflow Hidden */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="glow-spotlight w-[500px] h-[500px] -top-24 left-1/4 bg-indigo-700/10" />
+        <div className="glow-spotlight w-[450px] h-[450px] top-1/3 right-0 bg-cyan-600/10" />
+        <div className="glow-spotlight w-[450px] h-[450px] bottom-1/4 left-0 bg-purple-700/10" />
+      </div>
 
       {/* Main Content Layout */}
-      <div className="relative z-10 flex flex-col">
+      <div className="relative z-10 flex flex-col w-full max-w-full overflow-x-hidden">
         {/* Sticky Glassmorphic Navbar */}
-        <Navbar onOpenTerminal={() => setTerminalOpen(true)} />
+        <Navbar />
 
         {/* Hero Section */}
-        <main>
-          <Hero onOpenTerminal={() => setTerminalOpen(true)} />
+        <main className="w-full max-w-full overflow-x-hidden">
+          <Hero />
 
           {/* Featured Projects Deep Dive */}
           <FeaturedProjects 
@@ -79,12 +79,6 @@ export default function App() {
         isOpen={Boolean(selectedProject)}
         onClose={() => setSelectedProject(null)}
         onOpenLightbox={handleOpenLightbox}
-      />
-
-      {/* Interactive Developer CLI Terminal */}
-      <TerminalDrawer
-        isOpen={terminalOpen}
-        onClose={() => setTerminalOpen(false)}
       />
 
     </div>

@@ -156,16 +156,16 @@ export default function ExperienceTimeline() {
                   key={idx}
                   className="p-5 rounded-2xl glass-panel-interactive space-y-2.5"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h4 className="font-bold text-slate-100 text-base">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-bold text-slate-100 text-sm sm:text-base leading-snug">
                         {activity.title}
                       </h4>
                       <div className="text-xs font-medium text-amber-400 mt-0.5">
                         {activity.type}
                       </div>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-amber-950/70 border border-amber-800 text-amber-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-amber-950/70 border border-amber-800 text-amber-300 whitespace-nowrap shrink-0 inline-block self-start">
                       {activity.badge}
                     </span>
                   </div>
