@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import FeaturedProjects from './components/FeaturedProjects';
@@ -16,6 +16,24 @@ export default function App() {
     items: [],
     index: 0
   });
+
+  const isModalActive = Boolean(selectedProject) || lightboxState.isOpen;
+
+  // Prevent background website scrolling whenever ANY modal window is open
+  useEffect(() => {
+    if (isModalActive) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [isModalActive]);
 
   const handleOpenLightbox = (items, index) => {
     setLightboxState({

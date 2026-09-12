@@ -99,10 +99,10 @@ export function LightboxModal({ lightboxState, setLightboxState }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-6 overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-6 overflow-hidden overscroll-contain">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/95 backdrop-blur-xl transition-opacity"
+        className="fixed inset-0 bg-black/95 backdrop-blur-xl transition-opacity overscroll-contain"
         onClick={() => {
           setLightboxState({ isOpen: false, items: [], index: 0 });
           setZoomLevel(1);
@@ -110,7 +110,7 @@ export function LightboxModal({ lightboxState, setLightboxState }) {
       />
 
       {/* Lightbox Container */}
-      <div className="relative w-full max-w-6xl max-h-[96vh] flex flex-col z-10 rounded-2xl glass-panel bg-dark-900/98 border border-slate-700/80 shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-6xl max-h-[96vh] flex flex-col z-10 rounded-2xl glass-panel bg-dark-900/98 border border-slate-700/80 shadow-2xl overflow-hidden overscroll-contain">
         
         {/* Top Bar */}
         <div className="px-4 py-3 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
@@ -148,7 +148,7 @@ export function LightboxModal({ lightboxState, setLightboxState }) {
         </div>
 
         {/* Main Image Stage */}
-        <div className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-[260px] max-h-[68vh] bg-slate-950/80 overflow-auto">
+        <div className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-[260px] max-h-[68vh] bg-slate-950/80 overflow-auto overscroll-contain">
           <div 
             className="transition-transform duration-200 max-w-full max-h-full flex items-center justify-center"
             style={{ transform: `scale(${zoomLevel})` }}

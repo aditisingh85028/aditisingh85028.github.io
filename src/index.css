@@ -48,6 +48,12 @@ html, body {
   scrollbar-width: none;
 }
 
+/* Trap modal scroll and prevent background scroll chaining */
+.overscroll-contain {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* Glassmorphism helpers */
 .glass-panel {
   background: rgba(13, 19, 34, 0.7);

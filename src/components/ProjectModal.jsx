@@ -23,11 +23,9 @@ export default function ProjectModal({ project, isOpen, onClose, onOpenLightbox 
       if (e.key === 'Escape') onClose();
     };
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => {
-      document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -51,15 +49,15 @@ export default function ProjectModal({ project, isOpen, onClose, onOpenLightbox 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto overscroll-contain">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity overscroll-contain"
         onClick={onClose}
       />
 
       {/* Modal Window */}
-      <div className="relative w-full max-w-5xl my-auto rounded-2xl glass-panel bg-dark-900/98 border border-slate-700/80 shadow-2xl flex flex-col max-h-[92vh] z-10 overflow-hidden">
+      <div className="relative w-full max-w-5xl my-auto rounded-2xl glass-panel bg-dark-900/98 border border-slate-700/80 shadow-2xl flex flex-col max-h-[92vh] z-10 overflow-hidden overscroll-contain">
         
         {/* Header */}
         <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
@@ -150,7 +148,7 @@ export default function ProjectModal({ project, isOpen, onClose, onOpenLightbox 
         </div>
 
         {/* Modal Body Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 flex-1 text-slate-300">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 flex-1 text-slate-300 overscroll-contain">
           
           {/* TAB 1: ARCHITECTURE & HIGHLIGHTS */}
           {activeTab === 'architecture' && (
