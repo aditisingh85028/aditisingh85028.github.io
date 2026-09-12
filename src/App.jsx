@@ -3,7 +3,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import FeaturedProjects from './components/FeaturedProjects';
 import SkillsMatrix from './components/SkillsMatrix';
-import ScreenshotGallery from './components/ScreenshotGallery';
+import ScreenshotGallery, { LightboxModal } from './components/ScreenshotGallery';
 import ExperienceTimeline from './components/ExperienceTimeline';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
@@ -56,10 +56,9 @@ export default function App() {
           {/* Technical Skills Matrix */}
           <SkillsMatrix />
 
-          {/* Responsive Screenshot Gallery & Lightbox */}
+          {/* Responsive Screenshot Gallery Grid */}
           <ScreenshotGallery 
-            lightboxState={lightboxState}
-            setLightboxState={setLightboxState}
+            onOpenLightbox={handleOpenLightbox}
           />
 
           {/* Experience, Education & Contests */}
@@ -73,12 +72,18 @@ export default function App() {
         <Footer />
       </div>
 
-      {/* Interactive Project Deep-Dive Architecture Drawer/Modal */}
+      {/* Interactive Project Deep-Dive Architecture Drawer/Modal (z-50) */}
       <ProjectModal
         project={selectedProject}
         isOpen={Boolean(selectedProject)}
         onClose={() => setSelectedProject(null)}
         onOpenLightbox={handleOpenLightbox}
+      />
+
+      {/* Fullscreen Screenshot Lightbox Modal (z-[100]) - Rendered at Root Level above ProjectModal */}
+      <LightboxModal
+        lightboxState={lightboxState}
+        setLightboxState={setLightboxState}
       />
 
     </div>

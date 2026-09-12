@@ -58,24 +58,10 @@ export function ImageWithFallback({ src, alt, className = '', projectName = 'Pro
   );
 }
 
-export default function ScreenshotGallery({ lightboxState, setLightboxState }) {
-  const [filter, setFilter] = useState('all'); // 'all' | 'nexus' | 'ott'
+// Global Lightbox Modal rendered at root level with high z-index (z-[100])
+export function LightboxModal({ lightboxState, setLightboxState }) {
   const [zoomLevel, setZoomLevel] = useState(1);
 
-  // Flatten all project screenshots with tags
-  const allScreenshots = [
-    ...projectsData[0].gallery.map(item => ({ ...item, projectId: 'ott-stream', projectTitle: 'OTT Stream' })),
-    ...projectsData[1].gallery.map(item => ({ ...item, projectId: 'nexus-ecommerce', projectTitle: 'Nexus E-Commerce' }))
-  ];
-
-  const filteredScreenshots = allScreenshots.filter(item => {
-    if (filter === 'all') return true;
-    if (filter === 'nexus') return item.projectId === 'nexus-ecommerce';
-    if (filter === 'ott') return item.projectId === 'ott-stream';
-    return true;
-  });
-
-  // Lightbox keyboard handler
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!lightboxState.isOpen) return;
@@ -92,14 +78,9 @@ export default function ScreenshotGallery({ lightboxState, setLightboxState }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [lightboxState]);
 
-  const handleOpenLightbox = (index) => {
-    setLightboxState({
-      isOpen: true,
-      items: filteredScreenshots,
-      index
-    });
-    setZoomLevel(1);
-  };
+  if (!lightboxState.isOpen || !lightboxState.items || !lightboxState.items.length) return null;
+
+  const currentItem = lightboxState.items[lightboxState.index] || {};
 
   const handleNext = () => {
     setLightboxState(prev => ({
@@ -117,7 +98,115 @@ export default function ScreenshotGallery({ lightboxState, setLightboxState }) {
     setZoomLevel(1);
   };
 
-  const currentItem = lightboxState.items[lightboxState.index] || {};
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-6 overflow-hidden">
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-black/95 backdrop-blur-xl transition-opacity"
+        onClick={() => {
+          setLightboxState({ isOpen: false, items: [], index: 0 });
+          setZoomLevel(1);
+        }}
+      />
+
+      {/* Lightbox Container */}
+      <div className="relative w-full max-w-6xl max-h-[96vh] flex flex-col z-10 rounded-2xl glass-panel bg-dark-900/98 border border-slate-700/80 shadow-2xl overflow-hidden">
+        
+        {/* Top Bar */}
+        <div className="px-4 py-3 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            {currentItem.projectTitle && (
+              <span className="text-[11px] sm:text-xs font-mono font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-indigo-950/70 border border-indigo-800 text-indigo-300 truncate">
+                {currentItem.projectTitle}
+              </span>
+            )}
+            <span className="text-[11px] sm:text-xs font-mono text-slate-400 shrink-0">
+              {lightboxState.index + 1} of {lightboxState.items.length}
+            </span>
+          </div>
+
+          {/* Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              onClick={() => setZoomLevel(prev => (prev === 1 ? 1.5 : prev === 1.5 ? 2 : 1))}
+              className="p-1.5 sm:p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
+              title="Toggle Zoom (1x, 1.5x, 2x)"
+            >
+              {zoomLevel > 1 ? <ZoomOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400" /> : <ZoomIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+            </button>
+            <button
+              onClick={() => {
+                setLightboxState({ isOpen: false, items: [], index: 0 });
+                setZoomLevel(1);
+              }}
+              className="p-1.5 sm:p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
+              aria-label="Close Lightbox"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Main Image Stage */}
+        <div className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-[260px] max-h-[68vh] bg-slate-950/80 overflow-auto">
+          <div 
+            className="transition-transform duration-200 max-w-full max-h-full flex items-center justify-center"
+            style={{ transform: `scale(${zoomLevel})` }}
+          >
+            <img
+              src={currentItem.url}
+              alt={currentItem.alt || currentItem.caption}
+              className="max-h-[64vh] max-w-full object-contain rounded-lg shadow-2xl border border-slate-800"
+            />
+          </div>
+
+          {/* Prev / Next Arrows */}
+          <button
+            onClick={handlePrev}
+            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 shadow-xl backdrop-blur-md transition-transform hover:scale-110"
+            aria-label="Previous image"
+          >
+            <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
+          </button>
+          <button
+            onClick={handleNext}
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 shadow-xl backdrop-blur-md transition-transform hover:scale-110"
+            aria-label="Next image"
+          >
+            <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
+          </button>
+        </div>
+
+        {/* Bottom Caption Bar */}
+        <div className="px-4 py-3 bg-slate-900/90 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+          <p className="text-xs sm:text-sm text-slate-200 font-medium">
+            {currentItem.caption}
+          </p>
+          <div className="text-[10px] sm:text-xs font-mono text-slate-400 hidden sm:block">
+            Press <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">Esc</kbd> to close &bull; Use <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">&larr;</kbd> <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">&rarr;</kbd>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+export default function ScreenshotGallery({ onOpenLightbox }) {
+  const [filter, setFilter] = useState('all'); // 'all' | 'nexus' | 'ott'
+
+  // Flatten all project screenshots with tags
+  const allScreenshots = [
+    ...projectsData[0].gallery.map(item => ({ ...item, projectId: 'ott-stream', projectTitle: 'OTT Stream' })),
+    ...projectsData[1].gallery.map(item => ({ ...item, projectId: 'nexus-ecommerce', projectTitle: 'Nexus E-Commerce' }))
+  ];
+
+  const filteredScreenshots = allScreenshots.filter(item => {
+    if (filter === 'all') return true;
+    if (filter === 'nexus') return item.projectId === 'nexus-ecommerce';
+    if (filter === 'ott') return item.projectId === 'ott-stream';
+    return true;
+  });
 
   return (
     <section id="gallery" className="py-16 sm:py-24 md:py-28 relative overflow-hidden w-full max-w-full">
@@ -180,7 +269,7 @@ export default function ScreenshotGallery({ lightboxState, setLightboxState }) {
           {filteredScreenshots.map((item, idx) => (
             <div
               key={idx}
-              onClick={() => handleOpenLightbox(idx)}
+              onClick={() => onOpenLightbox(filteredScreenshots, idx)}
               className="group relative rounded-xl overflow-hidden glass-panel border border-slate-800/90 hover:border-indigo-500/50 cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 flex flex-col"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
@@ -221,99 +310,6 @@ export default function ScreenshotGallery({ lightboxState, setLightboxState }) {
         </div>
 
       </div>
-
-      {/* FULLSCREEN LIGHTBOX MODAL */}
-      {lightboxState.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 overflow-hidden">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/95 backdrop-blur-xl transition-opacity"
-            onClick={() => {
-              setLightboxState({ isOpen: false, items: [], index: 0 });
-              setZoomLevel(1);
-            }}
-          />
-
-          {/* Lightbox Container */}
-          <div className="relative w-full max-w-6xl max-h-[96vh] flex flex-col z-10 rounded-2xl glass-panel bg-dark-900/98 border border-slate-700/80 shadow-2xl overflow-hidden">
-            
-            {/* Top Bar */}
-            <div className="px-4 py-3 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <span className="text-[11px] sm:text-xs font-mono font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-indigo-950/70 border border-indigo-800 text-indigo-300">
-                  {currentItem.projectTitle}
-                </span>
-                <span className="text-[11px] sm:text-xs font-mono text-slate-400">
-                  {lightboxState.index + 1} of {lightboxState.items.length}
-                </span>
-              </div>
-
-              {/* Controls */}
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <button
-                  onClick={() => setZoomLevel(prev => (prev === 1 ? 1.5 : prev === 1.5 ? 2 : 1))}
-                  className="p-1.5 sm:p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
-                  title="Toggle Zoom (1x, 1.5x, 2x)"
-                >
-                  {zoomLevel > 1 ? <ZoomOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400" /> : <ZoomIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
-                </button>
-                <button
-                  onClick={() => {
-                    setLightboxState({ isOpen: false, items: [], index: 0 });
-                    setZoomLevel(1);
-                  }}
-                  className="p-1.5 sm:p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
-                  aria-label="Close Lightbox"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Main Image Stage */}
-            <div className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-[260px] max-h-[68vh] bg-slate-950/80 overflow-auto">
-              <div 
-                className="transition-transform duration-200 max-w-full max-h-full flex items-center justify-center"
-                style={{ transform: `scale(${zoomLevel})` }}
-              >
-                <img
-                  src={currentItem.url}
-                  alt={currentItem.alt || currentItem.caption}
-                  className="max-h-[64vh] max-w-full object-contain rounded-lg shadow-2xl border border-slate-800"
-                />
-              </div>
-
-              {/* Prev / Next Arrows */}
-              <button
-                onClick={handlePrev}
-                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 shadow-xl backdrop-blur-md transition-transform hover:scale-110"
-                aria-label="Previous image"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
-              </button>
-              <button
-                onClick={handleNext}
-                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 shadow-xl backdrop-blur-md transition-transform hover:scale-110"
-                aria-label="Next image"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
-              </button>
-            </div>
-
-            {/* Bottom Caption Bar */}
-            <div className="px-4 py-3 bg-slate-900/90 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-              <p className="text-xs sm:text-sm text-slate-200 font-medium">
-                {currentItem.caption}
-              </p>
-              <div className="text-[10px] sm:text-xs font-mono text-slate-400 hidden sm:block">
-                Press <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">Esc</kbd> to close &bull; Use <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">&larr;</kbd> <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">&rarr;</kbd>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      )}
-
     </section>
   );
 }
